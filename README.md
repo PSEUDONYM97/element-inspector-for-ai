@@ -24,7 +24,7 @@
 1. Open Chrome and go to `chrome://extensions/`
 2. Enable "Developer mode" (toggle in top right)
 3. Click "Load unpacked"
-4. Select the `claude-element-inspector` folder
+4. Select the `devlens` folder (or wherever you cloned this repo)
 5. Extension is now installed and ready
 
 ### Usage
@@ -112,11 +112,13 @@ READY FOR AI ASSISTANCE: Paste this report with your desired changes.
 ## File Structure
 
 ```
-claude-element-inspector/
+devlens/
 ├── manifest.json     # Extension configuration
 ├── content.js        # Main functionality + getCompleteElementState()
 ├── popup.html        # Extension popup interface
 ├── popup.css         # Popup styling
+├── popup.js          # Popup interactions
+├── icon-*.png        # Extension icons
 └── README.md         # This file
 ```
 
