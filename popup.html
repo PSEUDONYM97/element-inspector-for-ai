@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 280px;
+      padding: 16px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .header h3 {
+      margin: 0 0 4px 0;
+      color: #374151;
+      font-size: 16px;
+    }
+    .subtitle {
+      color: #6b7280;
+      font-size: 12px;
+      margin: 0;
+    }
+    .instructions {
+      background: #f3f4f6;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 12px 0;
+    }
+    .instructions p {
+      margin: 0;
+      color: #374151;
+      line-height: 1.4;
+      font-size: 13px;
+    }
+    .toggle-section {
+      margin: 12px 0;
+      padding: 12px;
+      background: #fef3c7;
+      border-radius: 6px;
+      border: 1px solid #fde68a;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .toggle-label {
+      font-weight: 500;
+      color: #92400e;
+      font-size: 13px;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #d1d5db;
+      transition: .3s;
+      border-radius: 24px;
+    }
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .toggle-slider {
+      background-color: #3b82f6;
+    }
+    input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+    .toggle-warning {
+      font-size: 11px;
+      color: #92400e;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    .status {
+      text-align: center;
+      padding: 8px;
+      background: #ecfdf5;
+      border: 1px solid #d1fae5;
+      border-radius: 4px;
+      color: #065f46;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3>Element Inspector</h3>
+    <p class="subtitle">Artist-to-Developer Tool</p>
+  </div>
+
+  <div class="instructions">
+    <p><strong>Ctrl+Click</strong> any element to get complete CSS state for AI assistance.</p>
+  </div>
+
+  <div class="toggle-section">
+    <div class="toggle-row">
+      <span class="toggle-label">Work on all sites</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="allSitesToggle">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-warning">
+      ⚠️ Default: localhost only (recommended). Enable to use on any website.
+    </div>
+  </div>
+
+  <div class="status" id="status">
+    ✓ Active on localhost
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
