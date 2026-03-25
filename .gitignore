@@ -1,0 +1,18 @@
+# Environment variables
+.env*
+
+# OS
+.DS_Store
+
+# Editor
+*.swp
+
+# Dependencies
+node_modules/
+
+# IDE
+.idea/
+
+# Chrome extension build artifacts
+*.crx
+*.pem
