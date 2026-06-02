@@ -1,84 +1,71 @@
 # DevLens
 
-**Element Inspector for AI** - Capture complete CSS context and layout constraints to give AI the full technical picture.
+DevLens is a Chrome extension for capturing the actual rendered state of a web element so you can paste useful context into an AI coding/design session.
 
-> A tool **for** AI assistance, not an AI tool. Inspect any element, copy complete context, paste to your AI - no more blind guesses.
+It is a tool **for** AI assistance, not an AI model. Ctrl/Cmd-click an element, copy the complete layout/CSS report, and give your assistant the real constraints instead of vibes.
 
-## The Problem It Solves
+## Why it exists
 
-**Traditional Workflow:**
-- Artist: "Make this bigger"
-- AI: "I made it font-size: 24px"
-- Artist: "It's still the same size!"
-- Reality: Element was already 24px, constrained by 400px parent container
+Typical iteration loop:
 
-**With Element Inspector:**
-- Ctrl+Click element → Get complete visual reality + CSS state + layout context
-- Copy to clipboard → Paste in AI chat with change request
-- AI makes informed adjustments based on actual constraints
+- Human: “Make this bigger.”
+- AI: “I set `font-size: 24px`.”
+- Human: “It still looks the same.”
+- Reality: the element was already 24px and constrained by a 400px parent.
 
-## Installation
+DevLens captures the rendered element, parent constraints, computed CSS, and ancestor chain so the next edit is based on what the browser is actually doing.
 
-### Load as Unpacked Extension (Development)
+## Features
 
-1. Open Chrome and go to `chrome://extensions/`
-2. Enable "Developer mode" (toggle in top right)
-3. Click "Load unpacked"
-4. Select the `devlens` folder (or wherever you cloned this repo)
-5. Extension is now installed and ready
+- Ctrl-click / Cmd-click element inspection.
+- Hover preview outline while modifier key is held.
+- Copyable AI-ready report.
+- Computed dimensions, spacing, typography, layout, background, and viewport data.
+- Ancestor chain with overflow, flex/grid, and max-size constraints.
+- Minimal, standard, and detailed verbosity modes.
+- Localhost by default, with optional all-sites access.
 
-### Usage
+## Permissions model
 
-**Default (Localhost Only):**
-1. Navigate to any localhost page (`http://localhost:*` or `http://127.0.0.1:*`)
-2. **Hold Ctrl** (or **Cmd** on Mac) and hover to preview element (orange dashed outline)
-3. **Ctrl+Click** to inspect element (blue solid outline)
-4. Popup appears with element details
-5. Use verbosity dropdown (📊 Minimal / 📋 Standard / 📖 Detailed) to adjust info level
-6. Click "Copy Complete State for AI"
-7. Paste in your AI tool with your change request
+DevLens is intentionally conservative by default:
 
-**Optional: Enable for All Sites:**
-1. Click extension icon in Chrome toolbar
-2. Toggle "Work on all sites"
-3. Grant permissions when prompted
-4. Now works on any website (great for design inspiration!)
+- `localhost` and `127.0.0.1` are enabled automatically through required host permissions.
+- All other `http`/`https` sites require the user to toggle **Work on all sites** and grant optional host permissions.
+- When all-sites mode is enabled, DevLens dynamically injects the content script into open inspectable tabs using Chrome's `scripting` API.
+- When all-sites mode is disabled, DevLens tells loaded tabs to shut off and revokes the optional host permissions.
 
-## What It Provides
+Chrome-restricted pages like `chrome://extensions`, the Web Store, and some browser internals cannot be inspected.
 
-### Visual Reality
-- Actual rendered size in pixels
-- Percentage of parent container used
-- Exact position coordinates
-- Viewport edge calculations
+## Install locally
 
-### CSS State
-- All computed dimensions, spacing, typography
-- Layout properties (display, position, overflow)
-- Background and color information
-- Constraints (min/max width/height)
+1. Clone or download this repository.
+2. Open Chrome and go to `chrome://extensions/`.
+3. Enable **Developer mode**.
+4. Click **Load unpacked**.
+5. Select this repository folder.
 
-### Layout Context
-- Parent container dimensions and display type
-- Flexbox settings (if applicable)
-- Grid settings (if applicable)
-- Z-index and positioning context
+## Usage
 
-### Element Lineage (Ancestor Chain)
-- Complete hierarchy up to 5 levels
-- Shows display mode, position, and size for each ancestor
-- Highlights overflow constraints and max-width/height limits
-- Identifies which parent is constraining the element
+### Localhost/default mode
 
-### Iteration Hints
-- Automatic suggestions for common issues
-- Readability warnings (font size < 16px)
-- Space usage analysis
-- Positioning conflict detection
+1. Open a local page such as `http://localhost:3000` or `http://127.0.0.1:5173`.
+2. Hold **Ctrl** on Windows/Linux or **Cmd** on macOS.
+3. Hover to preview the target element.
+4. Ctrl/Cmd-click to inspect.
+5. Choose verbosity level.
+6. Click **Copy Complete State for AI**.
+7. Paste the report into your AI assistant with the requested change.
 
-## Example Output
+### All-sites mode
 
-```
+1. Click the DevLens toolbar icon.
+2. Toggle **Work on all sites**.
+3. Grant Chrome's requested site permissions.
+4. Use the same Ctrl/Cmd-click workflow on normal `http`/`https` pages.
+
+## Example output
+
+```text
 ELEMENT INSPECTION REPORT
 ============================
 
@@ -92,7 +79,7 @@ VISUAL REALITY:
 
 CSS STATE:
 • Dimensions: width: auto, height: auto
-• Max constraints: max-width: 400px, max-height: none
+• Min/Max: min-width: 0px, max-width: 400px
 • Spacing: margin: 20px, padding: 16px
 • Typography: font-size: 16px, font-weight: 400
 • Layout: display: block, position: relative
@@ -100,41 +87,31 @@ CSS STATE:
 LAYOUT CONTEXT:
 • Parent container: 1200px × 800px
 • Parent display: flex
-• Flexbox: row, justify: center, align: start
 
 ITERATION HINTS:
 • Uses less than 50% of available width
 • Consider increasing max-width for better space usage
-
-READY FOR AI ASSISTANCE: Paste this report with your desired changes.
 ```
 
-## File Structure
+## Repository layout
 
-```
-devlens/
-├── manifest.json     # Extension configuration
-├── content.js        # Main functionality + getCompleteElementState()
-├── popup.html        # Extension popup interface
-├── popup.css         # Popup styling
-├── popup.js          # Popup interactions
+```text
+.
+├── manifest.json     # Chrome extension manifest
+├── content.js        # Element inspection and report generation
+├── popup.html        # Toolbar popup UI
+├── popup.css         # Popup and overlay styles
+├── popup.js          # Permission toggle + dynamic injection
 ├── icon-*.png        # Extension icons
-└── README.md         # This file
+└── README.md
 ```
 
-## Core Innovation
+## Development notes
 
-The `getCompleteElementState()` function provides "Complete Element Truth" - the exact visual reality, CSS state, and layout context that AI needs to make informed adjustments instead of blind guesses.
-
-This transforms the artist workflow from static design handoffs to live HTML iteration at programmer speed.
-
-## Next Steps (Weekend 2 & 3)
-
-- Enhanced CSS analysis and constraint detection
-- ZIP export functionality for developer handoff
-- Chrome Web Store packaging
-- Additional iteration hints and suggestions
+- This is a plain Chrome Manifest V3 extension; no build step is required.
+- After editing files, reload the unpacked extension from `chrome://extensions/`.
+- Keep required host permissions narrow. Use optional permissions for all-sites behavior.
 
 ## License
 
-MIT License - Build amazing things!
+MIT — see [LICENSE](LICENSE).

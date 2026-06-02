@@ -1,6 +1,9 @@
 // DevLens - Element Inspector for AI
 // Captures complete CSS context, layout constraints, and ancestor chain for AI assistance
 
+if (!window.__devLensLoaded) {
+  window.__devLensLoaded = true;
+
 let selectedElement = null;
 let hoveredElement = null;
 let popup = null;
@@ -249,43 +252,43 @@ function createPopup(elementState) {
     const verbosity = result.verbosityLevel || 'minimal';
 
     popup = document.createElement('div');
-    popup.id = 'claude-inspector-popup';
+    popup.id = 'devlens-inspector-popup';
 
     // Build content based on verbosity
     const verbosityLabel = verbosity === 'minimal' ? '📊 Minimal' : verbosity === 'standard' ? '📋 Standard' : '📖 Detailed';
 
     let contentHTML = `
-      <div class="claude-inspector-header">
+      <div class="devlens-inspector-header">
         <h3>Element Inspector</h3>
-        <div class="claude-inspector-controls">
-          <div class="claude-verbosity-dropdown">
-            <button class="claude-verbosity-button" id="claude-inspector-verbosity">
+        <div class="devlens-inspector-controls">
+          <div class="devlens-verbosity-dropdown">
+            <button class="devlens-verbosity-button" id="devlens-inspector-verbosity">
               ${verbosityLabel}
             </button>
-            <div class="claude-verbosity-menu" id="claude-verbosity-menu" style="display: none;">
-              <div class="claude-verbosity-option ${verbosity === 'minimal' ? 'active' : ''}" data-value="minimal">📊 Minimal</div>
-              <div class="claude-verbosity-option ${verbosity === 'standard' ? 'active' : ''}" data-value="standard">📋 Standard</div>
-              <div class="claude-verbosity-option ${verbosity === 'detailed' ? 'active' : ''}" data-value="detailed">📖 Detailed</div>
+            <div class="devlens-verbosity-menu" id="devlens-verbosity-menu" style="display: none;">
+              <div class="devlens-verbosity-option ${verbosity === 'minimal' ? 'active' : ''}" data-value="minimal">📊 Minimal</div>
+              <div class="devlens-verbosity-option ${verbosity === 'standard' ? 'active' : ''}" data-value="standard">📋 Standard</div>
+              <div class="devlens-verbosity-option ${verbosity === 'detailed' ? 'active' : ''}" data-value="detailed">📖 Detailed</div>
             </div>
           </div>
-          <button id="claude-inspector-close">×</button>
+          <button id="devlens-inspector-close">×</button>
         </div>
       </div>
-      <div class="claude-inspector-content">
+      <div class="devlens-inspector-content">
     `;
 
     // MINIMAL: Just element type, size, and hints
     if (verbosity === 'minimal') {
       contentHTML += `
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>&lt;${elementState.element.tagName}&gt;</strong>
           ${elementState.element.className ? `<span class="text-muted">.${elementState.element.className.split(' ')[0]}</span>` : ''}
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Size:</strong> ${elementState.visualReality.actualSize}
         </div>
         ${elementState.iterationHints.length > 0 ? `
-        <div class="claude-inspector-section claude-inspector-hints">
+        <div class="devlens-inspector-section devlens-inspector-hints">
           <strong>⚡ Hints:</strong><br>
           ${elementState.iterationHints.map(hint => `• ${hint}`).join('<br>')}
         </div>
@@ -296,27 +299,27 @@ function createPopup(elementState) {
     // STANDARD: Element, visual reality, key CSS, hints
     else if (verbosity === 'standard') {
       contentHTML += `
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Element:</strong> &lt;${elementState.element.tagName}${elementState.element.className ? ` class="${elementState.element.className.split(' ').slice(0, 2).join(' ')}"` : ''}&gt;
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Visual Reality:</strong>
           <div>${elementState.visualReality.actualSize}</div>
           <div>${elementState.visualReality.spaceUsage}</div>
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Key CSS:</strong>
           <div>display: ${elementState.cssState.layout.display}</div>
           <div>font-size: ${elementState.cssState.typography.fontSize}</div>
           <div>color: ${elementState.cssState.typography.color}</div>
         </div>
         ${elementState.lineage.length > 0 ? `
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Parent:</strong> &lt;${elementState.lineage[0].tagName}&gt; (${elementState.lineage[0].display})
         </div>
         ` : ''}
         ${elementState.iterationHints.length > 0 ? `
-        <div class="claude-inspector-section claude-inspector-hints">
+        <div class="devlens-inspector-section devlens-inspector-hints">
           <strong>⚡ Hints:</strong>
           ${elementState.iterationHints.map(hint => `<div>• ${hint}</div>`).join('')}
         </div>
@@ -327,28 +330,28 @@ function createPopup(elementState) {
     // DETAILED: Everything including lineage
     else if (verbosity === 'detailed') {
       contentHTML += `
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Element:</strong> &lt;${elementState.element.tagName}${elementState.element.className ? ` class="${elementState.element.className}"` : ''}${elementState.element.id ? ` id="${elementState.element.id}"` : ''}&gt;
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Visual Reality:</strong>
           <div>${elementState.visualReality.actualSize}</div>
           <div>${elementState.visualReality.spaceUsage}</div>
           <div>Position: ${elementState.visualReality.position}</div>
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Typography:</strong>
           <div>${elementState.cssState.typography.fontFamily.split(',')[0]}, ${elementState.cssState.typography.fontSize}, weight ${elementState.cssState.typography.fontWeight}</div>
           <div>color: ${elementState.cssState.typography.color}</div>
         </div>
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Layout:</strong>
           <div>display: ${elementState.cssState.layout.display}, position: ${elementState.cssState.layout.position}</div>
           ${elementState.cssState.spacing.margin !== '0px' ? `<div>margin: ${elementState.cssState.spacing.margin}</div>` : ''}
           ${elementState.cssState.spacing.padding !== '0px' ? `<div>padding: ${elementState.cssState.spacing.padding}</div>` : ''}
         </div>
         ${elementState.lineage.length > 0 ? `
-        <div class="claude-inspector-section">
+        <div class="devlens-inspector-section">
           <strong>Lineage:</strong>
           ${elementState.lineage.slice(0, 3).map((ancestor, i) =>
             `<div>↑ ${i + 1}. &lt;${ancestor.tagName}&gt; ${ancestor.display}${ancestor.overflow !== 'visible' ? ' ⚠️ overflow' : ''}</div>`
@@ -356,7 +359,7 @@ function createPopup(elementState) {
         </div>
         ` : ''}
         ${elementState.iterationHints.length > 0 ? `
-        <div class="claude-inspector-section claude-inspector-hints">
+        <div class="devlens-inspector-section devlens-inspector-hints">
           <strong>⚡ Iteration Hints:</strong>
           ${elementState.iterationHints.map(hint => `<div>• ${hint}</div>`).join('')}
         </div>
@@ -366,8 +369,8 @@ function createPopup(elementState) {
 
     contentHTML += `
       </div>
-      <div class="claude-inspector-actions">
-        <button id="claude-inspector-copy">Copy Complete State for AI</button>
+      <div class="devlens-inspector-actions">
+        <button id="devlens-inspector-copy">Copy Complete State for AI</button>
       </div>
     `;
 
@@ -409,7 +412,7 @@ function createPopup(elementState) {
     popup.style.top = (top + window.scrollY) + 'px';
 
     // Event listeners
-    document.getElementById('claude-inspector-close').addEventListener('click', () => {
+    document.getElementById('devlens-inspector-close').addEventListener('click', () => {
       popup.remove();
       popup = null;
       if (selectedElement) {
@@ -419,8 +422,8 @@ function createPopup(elementState) {
     });
 
     // Custom dropdown toggle
-    const verbosityButton = document.getElementById('claude-inspector-verbosity');
-    const verbosityMenu = document.getElementById('claude-verbosity-menu');
+    const verbosityButton = document.getElementById('devlens-inspector-verbosity');
+    const verbosityMenu = document.getElementById('devlens-verbosity-menu');
 
     verbosityButton.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -430,13 +433,13 @@ function createPopup(elementState) {
 
     // Click outside to close
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.claude-verbosity-dropdown')) {
+      if (!e.target.closest('.devlens-verbosity-dropdown')) {
         verbosityMenu.style.display = 'none';
       }
     });
 
     // Option selection
-    document.querySelectorAll('.claude-verbosity-option').forEach(option => {
+    document.querySelectorAll('.devlens-verbosity-option').forEach(option => {
       option.addEventListener('click', (e) => {
         const newVerbosity = e.target.dataset.value;
         chrome.storage.local.set({ verbosityLevel: newVerbosity });
@@ -446,10 +449,10 @@ function createPopup(elementState) {
       });
     });
 
-    document.getElementById('claude-inspector-copy').addEventListener('click', () => {
+    document.getElementById('devlens-inspector-copy').addEventListener('click', () => {
       const formattedText = formatForAI(elementState);
       navigator.clipboard.writeText(formattedText).then(() => {
-        const button = document.getElementById('claude-inspector-copy');
+        const button = document.getElementById('devlens-inspector-copy');
         const originalText = button.textContent;
         button.textContent = 'Copied! ✓';
         button.style.backgroundColor = '#10b981';
@@ -518,3 +521,4 @@ document.addEventListener('click', (e) => {
 
 // Initialize
 console.log('DevLens loaded. Hold Ctrl and hover to preview, Ctrl+Click to inspect.');
+}

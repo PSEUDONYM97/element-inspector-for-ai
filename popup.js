@@ -1,5 +1,7 @@
 // popup.js - Handle activation toggle
 
+const ALL_SITE_ORIGINS = ['http://*/*', 'https://*/*'];
+
 // Load saved state
 chrome.storage.local.get(['allSitesEnabled'], (result) => {
   const toggle = document.getElementById('allSitesToggle');
@@ -16,42 +18,67 @@ document.getElementById('allSitesToggle').addEventListener('change', async (e) =
   if (enabled) {
     // Request optional permissions
     const granted = await chrome.permissions.request({
-      origins: ['http://*/*', 'https://*/*']
+      origins: ALL_SITE_ORIGINS
     });
 
     if (granted) {
       chrome.storage.local.set({ allSitesEnabled: true });
       updateStatus(true);
-      // Notify all tabs to enable
-      notifyAllTabs(true);
+      // Inject into already-open tabs, then enable the inspector.
+      await notifyAllTabs(true);
     } else {
       // User denied permissions
       e.target.checked = false;
       updateStatus(false);
     }
   } else {
-    // Revoke optional permissions
-    chrome.permissions.remove({
-      origins: ['http://*/*', 'https://*/*']
-    });
     chrome.storage.local.set({ allSitesEnabled: false });
     updateStatus(false);
-    // Notify all tabs to disable
-    notifyAllTabs(false);
+    // Disable loaded content scripts before revoking optional hosts.
+    await notifyAllTabs(false);
+    chrome.permissions.remove({
+      origins: ALL_SITE_ORIGINS
+    });
   }
 });
 
 // Notify all tabs about enable/disable state
 async function notifyAllTabs(enabled) {
   const tabs = await chrome.tabs.query({});
-  tabs.forEach(tab => {
+
+  for (const tab of tabs) {
+    if (!tab.id || !isInspectableUrl(tab.url)) continue;
+
+    if (enabled) {
+      await ensureContentScript(tab.id);
+    }
+
     chrome.tabs.sendMessage(tab.id, {
       type: 'toggleInspector',
       enabled: enabled
     }).catch(() => {
-      // Ignore errors for tabs without content script
+      // Ignore tabs that still cannot receive content scripts.
     });
-  });
+  }
+}
+
+function isInspectableUrl(url = '') {
+  return url.startsWith('http://') || url.startsWith('https://');
+}
+
+async function ensureContentScript(tabId) {
+  try {
+    await chrome.scripting.insertCSS({
+      target: { tabId },
+      files: ['popup.css']
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ['content.js']
+    });
+  } catch (error) {
+    // Restricted pages and already-closed tabs can fail; leave them alone.
+  }
 }
 
 function updateStatus(enabled) {

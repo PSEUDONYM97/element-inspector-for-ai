@@ -1,0 +1,16 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sw?
+
+# Extension/package output
+*.zip
+dist/
+build/
+
+# Local scratch
+*.log
+.env
+.env.*
